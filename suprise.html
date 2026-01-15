@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Obsidian Void</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000; /* Deep Black Background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Canvas for animations */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none; /* Let clicks pass through to the button */
+        }
+
+        /* Obsidian Grey Button */
+        #surprise-button {
+            position: relative;
+            z-index: 10;
+            padding: 20px 40px;
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background-color: #2c2c2e; /* Obsidian Grey */
+            color: #e0e0e0;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        #surprise-button:hover {
+            background-color: #3a3a3c;
+            box-shadow: 0 0 30px rgba(255, 69, 0, 0.2); /* Slight fiery glow on hover */
+            color: #fff;
+        }
+
+        #video-container {
+            display: none;
+            position: relative;
+            z-index: 20;
+            text-align: center;
+        }
+
+        iframe {
+            border: 3px solid #2c2c2e;
+            box-shadow: 0 0 50px rgba(255, 69, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <button id="surprise-button" onclick="showSurprise()">Click For Suprise/AURAA</button>
+
+    <div id="video-container">
+        <iframe 
+            id="video-player"
+            width="640" 
+            height="360" 
+            src="https://www.youtube.com/watch?v=a7Lq6ZlSqys" 
+            frameborder="0" 
+            allow="autoplay; encrypted-media" 
+            allowfullscreen>
+        </iframe>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        let rain = [];
+        let mouse = { x: -100, y: -100 };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Track Mouse
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            // Create fiery trail particles
+            for(let i = 0; i < 3; i++) {
+                particles.push(new FireParticle(mouse.x, mouse.y));
+            }
+        });
+
+        class FireParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = (Math.random() - 0.5) * 2;
+                this.speedY = (Math.random() - 0.5) * 2;
+                this.life = 0;
+                this.maxLife = 150; // Roughly 5 seconds at 60fps (actually closer to 2-3, adjusted for visuals)
+                this.color = Math.random() > 0.5 ? '#ff4500' : '#2c2c2e'; // Fire vs Obsidian
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.life++;
+                if (this.size > 0.1) this.size -= 0.02;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 1 - (this.life / this.maxLife);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        class RainDrop {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height;
+                this.speed = Math.random() * 5 + 2;
+                this.len = Math.random() * 15 + 5;
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > height) this.reset();
+            }
+            draw() {
+                ctx.strokeStyle = '#1a1a1a'; // Dark obsidian rain
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x, this.y + this.len);
+                ctx.stroke();
+            }
+        }
+
+        // Initialize Rain
+        for(let i = 0; i < 100; i++) rain.push(new RainDrop());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw Rain
+            rain.forEach(drop => {
+                drop.update();
+                drop.draw();
+            });
+
+            // Draw Trail
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].life >= 150) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function showSurprise() {
+            document.getElementById('surprise-button').style.display = 'none';
+            document.getElementById('video-container').style.display = 'block';
+        }
+
+        animate();
+    </script>
+</body>
+</html>
